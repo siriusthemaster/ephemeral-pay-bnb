@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ephemeral Pay for BNB Chain</title>
+<meta name="description" content="Private payments on BNB Chain: Privacy Pools v2 withdrawals to one-time ERC-5564 stealth addresses." />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<header>
+  <h1>ephemeral Pay <span>for BNB Chain</span></h1>
+  <p class="lead">Privacy Pools v2 hides who paid. ephemeral Pay makes sure the person who gets paid is not exposed afterwards: every payment lands on a fresh one-time address that only the recipient can find and spend from.</p>
+  <p class="badge">Demo skeleton. Reads BNB Chain live. Nothing here signs or sends a transaction.</p>
+</header>
+<main>
+  <section id="status">
+    <h2>1. Live Privacy Pools v2 on BNB Chain</h2>
+    <p class="hint">Read from the chain right now through a public node.</p>
+    <pre id="status-out">loading</pre>
+    <button id="status-btn">Refresh</button>
+  </section>
+
+  <section id="receive">
+    <h2>2. Receive: make a private receiving address</h2>
+    <p class="hint">Keys are generated in this page and never leave it. Copy them somewhere safe. This demo does not store them.</p>
+    <button id="gen-btn">Generate receiver keys</button>
+    <div id="receive-out" hidden>
+      <label>Meta-address (share this, it is public)</label>
+      <textarea id="meta" readonly rows="3"></textarea>
+      <label>Auditor key (view only: can see payments, cannot spend)</label>
+      <textarea id="auditor" readonly rows="2"></textarea>
+      <label>Spend and view private keys (keep secret)</label>
+      <textarea id="secret" readonly rows="3"></textarea>
+    </div>
+  </section>
+
+  <section id="pay">
+    <h2>3. Pay: derive a one-time address for a recipient</h2>
+    <p class="hint">Paste a meta-address. You get a fresh address and the announcement fields that PrivacyPoolRelay.relayAndAnnounce publishes with the withdrawal.</p>
+    <textarea id="pay-meta" rows="3" placeholder="0x... meta-address"></textarea>
+    <button id="pay-btn">Derive one-time address</button>
+    <pre id="pay-out" hidden></pre>
+    <p class="hint">Next in the build: connect a wallet, deposit with the v2 SDK, wait for ASP attestation, then withdraw to this address.</p>
+  </section>
+
+  <section id="audit">
+    <h2>4. Check a payment (receiver or auditor)</h2>
+    <p class="hint">Paste the announcement fields from step 3 and a receiver key set or an auditor key. A match shows the one-time address. Only the receiver gets a spend key.</p>
+    <textarea id="ann" rows="5" placeholder='announcement JSON from step 3'></textarea>
+    <textarea id="keys" rows="2" placeholder="auditor key (0x view key + spending public key) or paste the receiver private keys line from step 2"></textarea>
+    <button id="scan-btn">Check</button>
+    <pre id="scan-out" hidden></pre>
+  </section>
+</main>
+<footer>
+  <p>Contracts used (Privacy Pools v2, BNB Chain, chainId 56): Entrypoint 0xca1e072236D231130059eeA6Bfceb7F4e9a1F0C3, PoolVault 0x0Eb42804BF897662aF851370eaeAdcDBEC1b97ed. This project deploys no contracts yet.</p>
+  <p>Open source, MIT. <a href="https://github.com/siriusthemaster/ephemeral-pay-bnb">github.com/siriusthemaster/ephemeral-pay-bnb</a></p>
+</footer>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

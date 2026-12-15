@@ -1,0 +1,22 @@
+{
+  "name": "ephemeral-pay-bnb",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ephemeral Pay for BNB Chain: Privacy Pools v2 withdrawals to one-time ERC-5564 stealth addresses",
+  "license": "MIT",
+  "scripts": {
+    "check": "tsx src/check.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@0xbow/privacy-pools-v2-sdk": "1.1.0",
+    "@ephmoney/stealth-receive": "0.5.2",
+    "viem": "^2.45.3"
+  },
+  "devDependencies": {}
+}
