@@ -2,7 +2,11 @@ node_modules
 dist
 .env
 .env.*
+!.env.example
 *.key
 *.log
 .wrangler
-!.env.example
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/deployments/*dryrun*
