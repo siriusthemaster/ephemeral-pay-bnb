@@ -105,6 +105,8 @@ FOUNDRY_PROFILE=test forge test                 # unit tests, fuzz, vector share
 BSC_RPC_URL=<archive capable BNB Chain RPC> FOUNDRY_PROFILE=test forge test --match-contract Fork
 ```
 
+`scripts/e2e-anvil.sh` rehearses the whole path on a local chain with id 56: deploy script, post-deploy check, then a real EIP-7702 (type 4) claim sent by a relayer for a one-time address with zero native balance (about 136k gas).
+
 The fork tests run a delegated claim of real BEP20 USDT and FDUSD on a BNB Chain fork. No deployment exists yet, so there is no address to list in the table above. `script/DeployBnb.s.sol` deploys both contracts to BNB Chain mainnet (chainId 56) from a foundry keystore. This is new code and has had no independent security review.
 
 ## Threat model
