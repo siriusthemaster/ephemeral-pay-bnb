@@ -22,7 +22,9 @@ ephemeral Pay is a payment layer around that last step: pay links, a recipient w
 | Receiver keys and meta-address format from `@ephmoney/stealth-receive` 0.5.2 | works, tested |
 | Browser demo (read-only, no signing) | works, see Demo |
 | Deposit, ASP wait, `prepareWithdraw` and `relayWithAnnounce` to the one-time address | skeleton in `src/withdraw.ts`, **not run yet**, needs an ASP attested deposit and a wallet signature |
-| Gasless claim of a one-time address that holds only ERC-20 assets | planned |
+| Gasless claim contracts (`contracts/`): `StealthClaim` and `StealthClaimDelegate`, EIP-7702 or EIP-2612, tests and BNB Chain fork tests against real USDT and FDUSD | code and tests ready, **not deployed yet** |
+| TypeScript claim builder (EIP-712 digest equal to the Solidity digest, calldata encoder) | works, tested |
+| Gasless claim on BNB Chain mainnet | planned, after deployment |
 | Re-shield into a new deposit | planned |
 
 ## Privacy Pools v2 SDK use
@@ -65,9 +67,45 @@ Optional: set `BSC_RPC_URL` (see `.env.example`). The public node serves calls b
 
 Safety: nothing in this repo reads or stores a private key. Anything that signs does so in the user's own wallet.
 
-## Interop note
+## ECDH encoding note (ERC-5564 scheme 1)
 
-While wiring the two stealth kits together we found that the Privacy Pools v2 SDK hashes the 65 byte uncompressed ECDH point to get the shared hash, while `@ephmoney/stealth-receive` hashes the 33 byte compressed point. ERC-5564 does not fix the byte encoding of the shared secret, so the two produce different one-time addresses for the same meta-address. For Privacy Pools payments this repo derives and scans with the SDK, so the recipient finds exactly what `relayAndAnnounce` announced. A test pins this behaviour.
+ERC-5564 scheme 1 says `s = p_ephemeral * P_view` and `s_h = h(s)`, but it does not fix the byte encoding of the point `s` before hashing. Implementations differ:
+
+| Implementation | Bytes hashed | Source |
+|---|---|---|
+| `@ephmoney/stealth-receive` 0.5.2 | 33 byte compressed point | tested here |
+| Privacy Pools v2 SDK 1.1.0, canonical scheme | 65 byte uncompressed point including the 0x04 prefix | tested here |
+| Privacy Pools v2 SDK 1.1.0, FluidKey variant | 64 bytes (x and y) | read from the SDK source |
+| ScopeLift stealth-address-sdk | looks like the 33 byte compressed point (noble default); read from source, not run | read from the source |
+
+Same meta-address and same ephemeral key give different one-time addresses and different view tags. Public vector (never fund these keys, see `test/ecdh-encoding.test.ts`):
+
+| Field | Value |
+|---|---|
+| meta-address | `0x031624d84780732860ce1c78fcbfefe08b2b29823db913f6493975ba0ff484761003a598a8030da6d86c6bc7f2f5144ea549d28211ea58faa70ebf4c1e665c1fe9b5` |
+| ephemeral private key | `0x00000000000000000000000000000000000000000000000000000000000001e9` |
+| 33 byte encoding | address `0x0df3eafd2f13a95429085ddcecd111b6d16f7c78`, view tag `0x81` |
+| 65 byte encoding | address `0x8157767b98b9b2b092c320e0ca8bbb941cc9ed48`, view tag `0x9f` |
+
+What this means for a wallet: a recipient who scans with a 33 byte kit will silently miss payments announced by the Privacy Pools v2 stealth withdrawal, and the other way round. Funds are not lost, they are not found. For Privacy Pools payments this repo therefore derives and scans with the SDK, so the recipient finds exactly what `relayAndAnnounce` announced.
+
+## Gasless claim contracts
+
+`contracts/` holds a Foundry project with two small contracts and no admin of any kind:
+
+- `StealthClaim`: the one-time key signs an EIP-712 Claim (token, amount, recipient, fee cap). Any relayer submits it and pays the gas. Tokens go straight from the one-time address to the recipient and the relayer. The contract never holds funds. The relayer fee is capped by the signature and by an immutable share of the amount.
+- `StealthClaimDelegate`: EIP-7702 delegation target for the one-time address. One function, callable only by `StealthClaim`. This is what lets tokens without permit (BEP20 USDT, FDUSD) leave an address that has no BNB. BNB Chain has supported EIP-7702 since the Pascal hard fork (BEP-441).
+
+Native BNB is out of scope: an address that holds BNB can pay its own gas. A Permit2 path is left out on purpose, because Permit2 needs an approval from the one-time address, and that needs gas.
+
+```bash
+cd contracts
+forge install
+FOUNDRY_PROFILE=test forge test                 # unit tests, fuzz, vector shared with the TypeScript builder
+BSC_RPC_URL=<archive capable BNB Chain RPC> FOUNDRY_PROFILE=test forge test --match-contract Fork
+```
+
+The fork tests run a delegated claim of real BEP20 USDT and FDUSD on a BNB Chain fork. No deployment exists yet, so there is no address to list in the table above. `script/DeployBnb.s.sol` deploys both contracts to BNB Chain mainnet (chainId 56) from a foundry keystore. This is new code and has had no independent security review.
 
 ## Threat model
 
@@ -81,7 +119,7 @@ While wiring the two stealth kits together we found that the Privacy Pools v2 SD
 | Relayer | sees the request and the requester's IP |
 | Auditor with a view-only key | sees incoming payments, cannot spend |
 
-The relay contracts of the planned gasless claim are new code and have had no independent security review.
+The claim contracts are new code and have had no independent security review.
 
 ## License
 
