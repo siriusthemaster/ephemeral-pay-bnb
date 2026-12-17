@@ -1,0 +1,2 @@
+{ "name": "bnb-hooke-pq-ts", "private": true, "type": "module",
+  "dependencies": { "erc8441-ts": "0.2.0", "@noble/post-quantum": "0.8.0", "viem": "2.58.10" } }

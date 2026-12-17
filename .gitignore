@@ -11,3 +11,6 @@ contracts/cache/
 contracts/broadcast/
 contracts/deployments/*dryrun*
 contracts/deployments/anvil.json
+pq/bin/pqverify
+pq/offchain/vectors.json
+contracts/deployments/bsc-testnet-pq*.json

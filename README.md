@@ -126,3 +126,9 @@ The claim contracts are new code and have had no independent security review.
 ## License
 
 MIT. Runtime dependencies keep their own licenses; `snarkjs` and `circomlibjs` (used by the Privacy Pools SDK) are GPL-3.0.
+
+## Post-quantum spend on BNB Chain (Hooke)
+
+Branch feat/hooke-pq-stealth adds pq/ and two contracts, PQStealthFactory and PQStealthAccount: stealth
+receive with ERC-8441 and spend with an ML-DSA-65 or SLH-DSA-SHA2-128s signature checked by the Hooke
+precompiles (BEP-736). Tested locally, not deployed. See pq/README.md.
