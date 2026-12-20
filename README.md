@@ -27,8 +27,13 @@ ephemeral Pay solves that last mile: Privacy Pools v2 stealth derivation and sca
 | Browser demo (live status, key generation, payment planning, receiver & auditor scanning) | Live | https://ephemeral-pay-bnb.pages.dev |
 | Gasless claim contracts (`StealthClaim` + `StealthClaimDelegate`), EIP-7702 and EIP-2612 | Tested (unit, 512 fuzz runs, BSC mainnet fork for USDT & FDUSD, local EIP-7702 type-4 E2E) | `forge test`, `scripts/e2e-anvil.sh` (136,487 gas) |
 | TypeScript EIP-712 claim builder (digest parity with Solidity `hashClaim`) | Works | `npm test` + `VectorTest` |
-| Deposit, ASP wait, `prepareWithdraw` and `relayWithAnnounce` wiring | Skeleton in `src/withdraw.ts` | Ready for wallet signing with an ASP-attested BNB deposit |
+| Deposit, ASP wait, `prepareWithdraw` and `relayWithAnnounce` wiring | Live on BNB Chain mainnet | Deposit and stealth withdrawal txs below |
 | Mainnet deployment of `StealthClaim` + `StealthClaimDelegate` | Live on BNB Chain mainnet (chainId 56) | `contracts/deployments/bnb-mainnet.json` |
+
+## Verified mainnet deposit and stealth withdrawal (BNB Chain, chainId 56)
+
+- Deposit tx: [`0x6cd4eeea3da7ca7385795b11b93efc4b789e5c7ca8f45bb271d13a2aafc60e7d`](https://bscscan.com/tx/0x6cd4eeea3da7ca7385795b11b93efc4b789e5c7ca8f45bb271d13a2aafc60e7d)
+- Stealth withdrawal tx: [`0x69b8210e3a094e727f1c5543efc495efd9fe079b525f4a0b5690d05ee4d56680`](https://bscscan.com/tx/0x69b8210e3a094e727f1c5543efc495efd9fe079b525f4a0b5690d05ee4d56680) (status success `0x1`, block 140,481,537, gasUsed 755,380, 4 logs)
 
 ## Privacy Pools v2 SDK usage
 
