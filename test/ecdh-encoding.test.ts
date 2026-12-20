@@ -17,12 +17,15 @@ const V = {
   tag33: 0x81,
   addr65: "0x8157767b98b9b2b092c320e0ca8bbb941cc9ed48",
   tag65: 0x9f,
+  addr64: "0xb3ddd763787eb2e2dafdb1b19056192bffe079c5",
+  tag64: 0x8a,
 };
 const bytes = (h: string) => Uint8Array.from(h.slice(2).match(/../g)!.map((b) => parseInt(b, 16)));
 
 /** Plain ERC-5564 scheme 1 with a chosen byte encoding of the ECDH point, written from the spec text. */
-function plain(compressed: boolean) {
-  const shared = secp256k1.getSharedSecret(bytes(V.eph), bytes(V.PView), compressed);
+function plain(encoding: 33 | 64 | 65) {
+  const full = secp256k1.getSharedSecret(bytes(V.eph), bytes(V.PView), encoding === 33);
+  const shared = encoding === 64 ? full.slice(1) : full;
   const sh = bytes(keccak256(toHex(shared)));
   const scalar = BigInt("0x" + Buffer.from(sh).toString("hex")) % secp256k1.Point.CURVE().n;
   const point = secp256k1.Point.fromBytes(bytes(V.PSpend)).add(secp256k1.Point.BASE.multiply(scalar));
@@ -30,7 +33,7 @@ function plain(compressed: boolean) {
 }
 
 test("stealth-receive equals the plain derivation that hashes the 33 byte compressed point", () => {
-  const p = plain(true);
+  const p = plain(33);
   const kit = kitDerive(V.meta, V.eph);
   assert.equal(kit.stealthAddress.toLowerCase(), p.address);
   assert.equal(kit.stealthAddress.toLowerCase(), V.addr33);
@@ -38,7 +41,7 @@ test("stealth-receive equals the plain derivation that hashes the 33 byte compre
 });
 
 test("Privacy Pools v2 SDK equals the plain derivation that hashes the 65 byte uncompressed point", () => {
-  const p = plain(false);
+  const p = plain(65);
   const d = deriveStealthAddress(
     resolveRecipient({ kind: "canonical", spendingPubKey: V.PSpend, viewingPubKey: V.PView } as never),
     { privateKey: V.eph, publicKey: V.P_e } as never,
@@ -50,6 +53,17 @@ test("Privacy Pools v2 SDK equals the plain derivation that hashes the 65 byte u
   assert.equal(p.tag, V.tag65);
 });
 
+test("plain derivation that hashes the 64 byte x || y point (no 0x04 prefix) gives the PoC vector", () => {
+  const p = plain(64);
+  assert.equal(p.address, V.addr64);
+  assert.equal(p.tag, V.tag64);
+});
+
 test("the two encodings give different addresses for the same meta-address and ephemeral key", () => {
   assert.notEqual(V.addr33, V.addr65);
+});
+
+test("the three encodings give three distinct addresses and view tags", () => {
+  assert.equal(new Set([V.addr33, V.addr64, V.addr65]).size, 3);
+  assert.equal(new Set([V.tag33, V.tag64, V.tag65]).size, 3);
 });
