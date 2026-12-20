@@ -1,0 +1,6 @@
+{
+  "chainId": 56,
+  "maxFeeBps": 500,
+  "stealthClaim": "0xD955e49a1d3287E8dc49F6a2DBF3F6Bd26193f18",
+  "stealthClaimDelegate": "0xe98A7ACA33716f25a0C066fE76869A041E705C4F"
+}

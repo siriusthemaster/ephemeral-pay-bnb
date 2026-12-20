@@ -28,7 +28,7 @@ ephemeral Pay solves that last mile: Privacy Pools v2 stealth derivation and sca
 | Gasless claim contracts (`StealthClaim` + `StealthClaimDelegate`), EIP-7702 and EIP-2612 | Tested (unit, 512 fuzz runs, BSC mainnet fork for USDT & FDUSD, local EIP-7702 type-4 E2E) | `forge test`, `scripts/e2e-anvil.sh` (136,487 gas) |
 | TypeScript EIP-712 claim builder (digest parity with Solidity `hashClaim`) | Works | `npm test` + `VectorTest` |
 | Deposit, ASP wait, `prepareWithdraw` and `relayWithAnnounce` wiring | Skeleton in `src/withdraw.ts` | Ready for wallet signing with an ASP-attested BNB deposit |
-| Mainnet deployment of `StealthClaim` + `StealthClaimDelegate` | Ready via `contracts/script/DeployBnb.s.sol` | Pending mainnet broadcast |
+| Mainnet deployment of `StealthClaim` + `StealthClaimDelegate` | Live on BNB Chain mainnet (chainId 56) | `contracts/deployments/bnb-mainnet.json` |
 
 ## Privacy Pools v2 SDK usage
 
@@ -56,9 +56,15 @@ BNB Chain deployment addresses come from [docs.privacypools.com/deployments/bnb]
 | RelaySwaps | `0xd0395c08DD8eA7671a7A65bDca8E473e8E8260a8` |
 | ERC-5564 Announcer | `0x55649E01B5Df198D18D95b5cc5051630cfD45564` |
 
-### ephemeral Pay gasless claim contracts
+### ephemeral Pay gasless claim contracts (live on BNB Chain mainnet, chainId 56)
 
-Not yet broadcast to BNB Chain mainnet. Deploy script: `contracts/script/DeployBnb.s.sol` (two transactions, ~1.22M total gas, no admin). Once deployed, addresses will be written to `contracts/deployments/bnb-mainnet.json` and listed here.
+Deployed via `contracts/script/DeployBnb.s.sol` (no admin, `maxFeeBps = 500`), recorded in `contracts/deployments/bnb-mainnet.json`:
+
+| Contract | Address |
+|---|---|
+| StealthClaim | `0xD955e49a1d3287E8dc49F6a2DBF3F6Bd26193f18` |
+| StealthClaimDelegate | `0xe98A7ACA33716f25a0C066fE76869A041E705C4F` |
+| Privacy Pools v2 Entrypoint | `0xca1e072236D231130059eeA6Bfceb7F4e9a1F0C3` |
 
 ## Quick start
 
